@@ -1,0 +1,150 @@
+:root {
+  --blue-50: #eef5fd;
+  --blue-100: #dbeafb;
+  --blue-600: #0b63ce;
+  --blue-700: #0a52ab;
+  --navy: #10294b;
+  --muted: #5d6f87;
+  --line: #e2e9f2;
+  --surface: #ffffff;
+  --page: #f3f8fd;
+  --green: #0b8a4e;
+  --green-bg: #dcf5e7;
+  --violet: #6330c8;
+  --violet-bg: #ece6fb;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(16 41 75 / 6%), 0 4px 16px rgb(16 41 75 / 5%);
+  --focus: 0 0 0 3px rgb(11 99 206 / 35%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--page);
+  color: var(--navy);
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s;
+
+  &.primary {
+    background: var(--blue-600);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: var(--blue-700);
+    }
+  }
+
+  &.ghost {
+    background: transparent;
+    color: var(--blue-600);
+
+    &:hover {
+      background: var(--blue-50);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e9eff7 25%, #f5f8fc 50%, #e9eff7 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.state-msg {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+
+  &.error {
+    color: var(--danger);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

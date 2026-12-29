@@ -1,0 +1,96 @@
+<header class="head">
+  <div>
+    <h2 id="booking-title">Book Consultation</h2>
+    <p>Schedule a consultation with {{ doctor().name }}</p>
+  </div>
+  <button #closeButton type="button" class="close" aria-label="Close booking panel" (click)="closed.emit()">
+    <app-icon name="close" />
+  </button>
+</header>
+
+<form class="body" novalidate (submit)="confirm($event)">
+  <div class="doctor">
+    <app-avatar [name]="doctor().name" [src]="doctor().avatarUrl" [size]="48" />
+    <div>
+      <strong>{{ doctor().name }}</strong>
+      <span class="specialty"><app-icon name="stethoscope" /> {{ doctor().specialty }}</span>
+      <span class="availability" [class.on]="doctor().availableNow">
+        <span class="dot"></span>{{ doctor().availableNow ? 'Available now' : 'Unavailable now' }}
+      </span>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend><span class="step">1</span> Consultation Type</legend>
+    <div class="types">
+      @for (t of types; track t.value) {
+        <label class="type-card">
+          <input type="radio" class="visually-hidden" [value]="t.value" [formField]="bookingForm.type" />
+          <span class="tick"><app-icon name="check" /></span>
+          <app-icon [name]="t.value === 'chat' ? 'chat' : 'video'" class="type-icon" />
+          <strong>{{ t.label }}</strong>
+          <small>{{ t.hint }}</small>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="slot"><span class="step">2</span> Preferred Time</label>
+    @if (slots.isLoading() && !slots.hasValue()) {
+      <div class="skeleton select-skeleton" aria-busy="true"></div>
+    } @else if (slots.error()) {
+      <p class="error" role="alert">
+        We couldn't load available times.
+        <button type="button" class="link" (click)="slots.reload()">Try again</button>
+      </p>
+    } @else if (slotOptions().length === 0) {
+      <p class="error" role="alert">No times are available for this doctor right now.</p>
+    } @else {
+      <select
+        id="slot"
+        [formField]="bookingForm.slot"
+        [attr.aria-invalid]="bookingForm.slot().touched() && bookingForm.slot().invalid()"
+        aria-describedby="slot-hint slot-error"
+      >
+        <option value="" disabled>Select a time</option>
+        @for (option of slotOptions(); track option.iso) {
+          <option [value]="option.iso">{{ option.label }}</option>
+        }
+      </select>
+    }
+    <p id="slot-hint" class="hint"><app-icon name="info" /> Please select a time within the doctor's available hours.</p>
+    <p id="slot-error" class="error" role="alert">
+      @if (bookingForm.slot().touched() && bookingForm.slot().errors().length) {
+        {{ bookingForm.slot().errors()[0].message }}
+      }
+    </p>
+  </div>
+
+  <div class="field">
+    <label for="reason"><span class="step">3</span> Reason for Visit</label>
+    <textarea
+      id="reason"
+      rows="4"
+      placeholder="e.g. Fever and sore throat for 2 days..."
+      [formField]="bookingForm.reason"
+      [attr.aria-invalid]="bookingForm.reason().touched() && bookingForm.reason().invalid()"
+      aria-describedby="reason-count reason-error"
+    ></textarea>
+    <p id="reason-count" class="count" [class.over]="reasonLength() > maxReason">{{ reasonLength() }}/{{ maxReason }}</p>
+    <p id="reason-error" class="error" role="alert">
+      @if (bookingForm.reason().touched() && bookingForm.reason().errors().length) {
+        {{ bookingForm.reason().errors()[0].message }}
+      }
+    </p>
+  </div>
+
+  @if (submitError()) {
+    <p class="submit-error" role="alert"><app-icon name="alert" /> {{ submitError() }}</p>
+  }
+
+  <button type="submit" class="btn primary confirm" [disabled]="busy()">
+    <app-icon name="calendar" /> {{ busy() ? 'Booking…' : 'Confirm Booking' }}
+  </button>
+  <p class="secure"><app-icon name="lock" /> Your information is secure and confidential.</p>
+</form>
